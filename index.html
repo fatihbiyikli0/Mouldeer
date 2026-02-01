@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Seramik Kalıp Müşteri Takip</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#2d3436">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="KalıpTakip">
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    body {
+        background: linear-gradient(135deg, #ffeaa7 0%, #ffcccc 100%);
+        min-height: 100vh;
+        padding: 15px;
+    }
+
+    .mono { font-family: 'JetBrains Mono', 'Courier New', monospace; }
+
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    .glass {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+        border: 2px solid white;
+    }
+
+    .header {
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .header h1 {
+        font-size: 1.8em;
+        color: #2d3436;
+        font-weight: 800;
+    }
+
+    .header p {
+        color: #ff7675;
+        font-size: 0.9em;
+        font-weight: 600;
+    }
+
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .stat-card {
+        padding: 20px;
+        border-left: 4px solid;
+    }
+
+    .stat-card:nth-child(1) { border-color: #0984e3; }
+    .stat-card:nth-child(2) { border-color: #a29bfe; }
+    .stat-card:nth-child(3) { border-color: #00b894; }
+    .stat-card:nth-child(4) { border-color: #ff7675; }
+
+    .stat-label {
+        font-size: 0.75em;
+        color: #636e72;
+        text-transform: uppercase;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+        font-size: 2em;
+        font-weight: 800;
+        color: #2d3436;
+        margin-top: 5px;
+    }
+
+    .tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 20px;
+        overflow-x: auto;
+        padding-bottom: 5px;
+    }
+
+    .tab {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.9em;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: all 0.3s;
+        background: rgba(255,255,255,0.7);
+        color: #2d3436;
+    }
+
+    .tab.active {
+        background: #2d3436;
+        color: white;
+        transform: scale(1.05);
+    }
+
+    .content { padding: 25px; }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    @media (min-width: 768px) {
+        .form-grid { grid-template-columns: repeat(2, 1fr); }
+        .stats { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.85em;
+        color: #2d3436;
+        margin-bottom: 5px;
+    }
+
+    input, select, textarea {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #dfe6e9;
+        border-radius: 10px;
+        font-size: 0.95em;
+        transition: all 0.3s;
+        background: white;
+    }
+
+    input:focus, select:focus, textarea:focus {
+        outline: none;
+        border-color: #ff7675;
+        box-shadow: 0 0 0 3px rgba(255, 118, 117, 0.1);
+    }
+
+    textarea { resize: vertical; min-height: 60px; }
+
+    .btn {
+        width: 100%;
+        padding: 15px;
+        border: none;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1em;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 10px;
+    }
+
+    .btn-primary {
+        background: #2d3436;
+        color: white;
+    }
+
+    .btn-success {
+        background: #00b894;
+        color: white;
+    }
+
+    .btn-secondary {
+        background: #b2bec3;
+        color: white;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-group {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    @media (min-width: 768px) {
+        .btn-group { grid-template-columns: 1fr auto; }
+    }
+
+    .list { margin-top: 30px; }
+
+    .list-item {
+        background: white;
+        padding: 15px;
+        border-radius: 12px;
+        margin-bottom: 12px;
+        border: 2px solid #f1f2f6;
+        transition: all 0.3s;
+    }
+
+    .list-item:hover { border-color: #ff7675; }
+
+    .list-item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 10px;
+    }
+
+    .list-item h3 {
+        font-size: 1.1em;
+        color: #2d3436;
+        font-weight: 700;
+    }
+
+    .list-item p {
+        font-size: 0.85em;
+        color: #636e72;
+        margin-top: 3px;
+    }
+
+    .action-btn {
+        padding: 8px 15px;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.8em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-left: 5px;
+    }
+
+    .btn-edit { background: #0984e3; color: white; }
+    .btn-delete { background: #d63031; color: white; }
+
+    .action-btn:active { transform: scale(0.95); }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .info-box {
+        padding: 10px;
+        border-radius: 8px;
+        font-size: 0.85em;
+    }
+
+    .info-box-label {
+        font-size: 0.75em;
+        color: #636e72;
+        margin-bottom: 3px;
+    }
+
+    .info-box-value {
+        font-weight: 700;
+        font-size: 1em;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.75em;
+        font-weight: 700;
+    }
+
+    .badge-success { background: #d5f4e6; color: #00b894; }
+    .badge-warning { background: #ffeaa7; color: #fdcb6e; }
+    .badge-danger { background: #ffe0e0; color: #d63031; }
+
+    .empty {
+        text-align: center;
+        padding: 50px 20px;
+        color: #b2bec3;
+    }
+
+    .empty-icon { font-size: 4em; margin-bottom: 10px; }
+
+    .section-title {
+        font-size: 1.5em;
+        font-weight: 700;
+        color: #2d3436;
+        margin-bottom: 15px;
+    }
+
+    .danger-zone {
+        background: #fff5f5;
+        border: 2px solid #d63031;
+        padding: 20px;
+        border-radius: 12px;
+        margin-top: 20px;
+    }
+
+    .danger-zone h3 {
+        color: #d63031;
+        margin-bottom: 10px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+      <div class="glass header">
+          <div style="display: flex; align-items: center; gap: 10px;">
+              <div style="font-size: 2.5em;">🏺</div>
+              <div>
+                  <h1>Seramik Kalıp Takip</h1>
+                  <p class="mono">Offline Müşteri Yönetimi</p>
+              </div>
+          </div>
+      </div>
+
+      <div class="stats" id="stats">
+          <div class="glass stat-card">
+              <div class="stat-label">Müşteri</div>
+              <div class="stat-value mono" id="stat-musteri">0</div>
+          </div>
+          <div class="glass stat-card">
+              <div class="stat-label">Sipariş</div>
+              <div class="stat-value mono" id="stat-siparis">0</div>
+          </div>
+          <div class="glass stat-card">
+              <div class="stat-label">Satış</div>
+              <div class="stat-value mono" id="stat-satis">0₺</div>
+          </div>
+          <div class="glass stat-card">
+              <div class="stat-label">Alacak</div>
+              <div class="stat-value mono" id="stat-alacak">0₺</div>
+          </div>
+      </div>
+
+      <div class="tabs">
+          <button class="tab active" onclick="changeTab('musteriler', this)">👥 Müşteriler</button>
+          <button class="tab" onclick="changeTab('siparisler', this)">📦 Siparişler</button>
+          <button class="tab" onclick="changeTab('aylik', this)">📊 Aylık Özet</button>
+          <button class="tab" onclick="changeTab('ayarlar', this)">⚙️ Ayarlar</button>
+      </div>
+
+      <div class="glass content" id="content"></div>
+  </div>
+
+  <script>
+    let activeTab = 'musteriler';
+    let musteriler = [];
+    let siparisler = [];
+    let editMode = { active: false, type: null, id: null };
+
+    // LocalStorage'dan veri yükle
+    function loadData() {
+        const savedMusteriler = localStorage.getItem('seramik_musteriler');
+        const savedSiparisler = localStorage.getItem('seramik_siparisler');
+        if (savedMusteriler) musteriler = JSON.parse(savedMusteriler);
+        if (savedSiparisler) siparisler = JSON.parse(savedSiparisler);
+        updateStats();
+    }
+
+    // Verileri kaydet
+    function saveData() {
+        localStorage.setItem('seramik_musteriler', JSON.stringify(musteriler));
+        localStorage.setItem('seramik_siparisler', JSON.stringify(siparisler));
+        updateStats();
+    }
+
+    // İstatistikleri güncelle
+    function updateStats() {
+        document.getElementById('stat-musteri').textContent = musteriler.length;
+        document.getElementById('stat-siparis').textContent = siparisler.length;
+        const toplamSatis = siparisler.reduce((sum, s) => sum + (parseFloat(s.toplamTutar) || 0), 0);
+        const toplamOdenen = siparisler.reduce((sum, s) => sum + (parseFloat(s.odenen) || 0), 0);
+        document.getElementById('stat-satis').textContent = Math.round(toplamSatis) + '₺';
+        document.getElementById('stat-alacak').textContent = Math.round(toplamSatis - toplamOdenen) + '₺';
+    }
+
+    // Sekme değiştir
+    function changeTab(tab, el) {
+        activeTab = tab;
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        if (el) el.classList.add('active');
+        renderContent();
+    }
+
+    // İçerik render
+    function renderContent() {
+        const content = document.getElementById('content');
+
+        if (activeTab === 'musteriler') {
+            content.innerHTML = `
+                <h2 class="section-title">${editMode.active && editMode.type === 'musteri' ? '✏️ Müşteri Düzenle' : 'Yeni Müşteri Ekle'}</h2>
+                <form onsubmit="handleMusteriSubmit(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Firma Adı *</label>
+                            <input required id="firmaAdi" value="${editMode.active ? (musteriler.find(m => m.id === editMode.id)?.firmaAdi || '') : ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>Yetkili Kişi *</label>
+                            <input required id="yetkiliKisi" value="${editMode.active ? (musteriler.find(m => m.id === editMode.id)?.yetkiliKisi || '') : ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>Telefon *</label>
+                            <input required id="telefon" value="${editMode.active ? (musteriler.find(m => m.id === editMode.id)?.telefon || '') : ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>E-posta</label>
+                            <input type="email" id="eposta" value="${editMode.active ? (musteriler.find(m => m.id === editMode.id)?.eposta || '') : ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>Vergi Dairesi</label>
+                            <input id="vergiDairesi" value="${editMode.active ? (musteriler.find(m => m.id === editMode.id)?.vergiDairesi || '') : ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>Vergi No</label>
+                            <input id="vergiNo" value="${editMode.active ? (musteriler.find(m => m.id === editMode.id)?.vergiNo || '') : ''}">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Adres</label>
+                        <textarea id="adres">${editMode.active ? (musteriler.find(m => m.id === editMode.id)?.adres || '') : ''}</textarea>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-primary">${editMode.active ? '✓ Güncelle' : '✓ Müşteri Ekle'}</button>
+                        ${editMode.active ? '<button type="button" class="btn btn-secondary" onclick="cancelEdit()">✕ İptal</button>' : ''}
+                    </div>
+                </form>
+                <div class="list">
+                    <h2 class="section-title">Müşteri Listesi (${musteriler.length})</h2>
+                    ${musteriler.length > 0 ? musteriler.map(m => `
+                        <div class="list-item">
+                            <div class="list-item-header">
+                                <div>
+                                    <h3>${m.firmaAdi}</h3>
+                                    <p>${m.yetkiliKisi}</p>
+                                    <p>📞 ${m.telefon}</p>
+                                    ${m.eposta ? `<p>✉️ ${m.eposta}</p>` : ''}
+                                </div>
+                                <div>
+                                    <button class="action-btn btn-edit" onclick="editMusteri(${m.id})">✏️ Düzenle</button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('') : '<div class="empty"><div class="empty-icon">👥</div><p>Henüz müşteri eklenmedi</p></div>'}
+                </div>
+            `;
+        } else if (activeTab === 'siparisler') {
+            content.innerHTML = `
+                <h2 class="section-title">${editMode.active && editMode.type === 'siparis' ? '✏️ Sipariş Düzenle' : 'Yeni Sipariş Ekle'}</h2>
+                <form onsubmit="handleSiparisSubmit(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Müşteri *</label>
+                            <select required id="musteriAdi">
+                                <option value="">Seçiniz</option>
+                                ${musteriler.map(m => `<option value="${m.firmaAdi}" ${editMode.active && siparisler.find(s => s.id === editMode.id)?.musteriAdi === m.firmaAdi ? 'selected' : ''}>${m.firmaAdi}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Sipariş Tarihi *</label>
+                            <input type="date" required id="siparisTarihi" value="${editMode.active ? (siparisler.find(s => s.id === editMode.id)?.siparisTarihi || '') : ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>Teslim Tarihi</label>
+                            <input type="date" id="teslimTarihi" value="${editMode.active ? (siparisler.find(s => s.id === editMode.id)?.teslimTarihi || '') : ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>Model Sayısı *</label>
+                            <input type="number" required id="modelSayisi" value="${editMode.active ? (siparisler.find(s => s.id === editMode.id)?.modelSayisi || '') : ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>Kalıp Sayısı *</label>
+                            <input type="number" required id="kalipSayisi" value="${editMode.active ? (siparisler.find(s => s.id === editMode.id)?.kalipSayisi || '') : ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>Toplam Tutar (₺) *</label>
+                            <input type="number" required id="toplamTutar" value="${editMode.active ? (siparisler.find(s => s.id === editMode.id)?.toplamTutar || '') : ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>Ödenen (₺) *</label>
+                            <input type="number" required id="odenen" value="${editMode.active ? (siparisler.find(s => s.id === editMode.id)?.odenen || '') : ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>İş Durumu</label>
+                            <select id="durum">
+                                <option value="Bekliyor" ${editMode.active && siparisler.find(s => s.id === editMode.id)?.durum === 'Bekliyor' ? 'selected' : ''}>Bekliyor</option>
+                                <option value="Devam Ediyor" ${editMode.active && siparisler.find(s => s.id === editMode.id)?.durum === 'Devam Ediyor' ? 'selected' : ''}>Devam Ediyor</option>
+                                <option value="Tamamlandı" ${editMode.active && siparisler.find(s => s.id === editMode.id)?.durum === 'Tamamlandı' ? 'selected' : ''}>Tamamlandı</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-success">${editMode.active ? '✓ Güncelle' : '✓ Sipariş Ekle'}</button>
+                        ${editMode.active ? '<button type="button" class="btn btn-secondary" onclick="cancelEdit()">✕ İptal</button>' : ''}
+                    </div>
+                </form>
+                <div class="list">
+                    <h2 class="section-title">Sipariş Listesi (${siparisler.length})</h2>
+                    ${siparisler.length > 0 ? siparisler.map(s => `
+                        <div class="list-item">
+                            <div class="list-item-header">
+                                <div>
+                                    <h3>${s.musteriAdi}</h3>
+                                    <p>📅 ${s.siparisTarihi}</p>
+                                </div>
+                                <button class="action-btn btn-edit" onclick="editSiparis(${s.id})">✏️ Düzenle</button>
+                            </div>
+                            <div class="info-grid">
+                                <div class="info-box" style="background: #e3f2fd;">
+                                    <div class="info-box-label">Model</div>
+                                    <div class="info-box-value" style="color: #1976d2;">${s.modelSayisi}</div>
+                                </div>
+                                <div class="info-box" style="background: #f3e5f5;">
+                                    <div class="info-box-label">Kalıp</div>
+                                    <div class="info-box-value" style="color: #7b1fa2;">${s.kalipSayisi}</div>
+                                </div>
+                                <div class="info-box" style="background: #e8f5e9;">
+                                    <div class="info-box-label">Toplam</div>
+                                    <div class="info-box-value mono" style="color: #388e3c;">${(parseFloat(s.toplamTutar) || 0).toFixed(2)}₺</div>
+                                </div>
+                                <div class="info-box" style="background: #fff3e0;">
+                                    <div class="info-box-label">Kalan</div>
+                                    <div class="info-box-value mono" style="color: #f57c00;">${((parseFloat(s.kalan) || 0)).toFixed(2)}₺</div>
+                                </div>
+                            </div>
+                            <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center;">
+                                <span class="badge ${s.durum === 'Tamamlandı' ? 'badge-success' : s.durum === 'Devam Ediyor' ? 'badge-warning' : 'badge-danger'}">${s.durum || 'Bekliyor'}</span>
+                                ${s.teslimTarihi ? `<span style="font-size: 0.8em; color: #636e72;">Teslim: ${s.teslimTarihi}</span>` : ''}
+                            </div>
+                        </div>
+                    `).join('') : '<div class="empty"><div class="empty-icon">📦</div><p>Henüz sipariş eklenmedi</p></div>'}
+                </div>
+            `;
+        } else if (activeTab === 'aylik') {
+            const aylar = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+            const ozet = aylar.map((ay, i) => {
+                const aySiparisler = siparisler.filter(s => {
+                    const date = new Date(s.siparisTarihi);
+                    if (isNaN(date)) return false;
+                    return date.getMonth() === i;
+                });
+                return {
+                    ay,
+                    siparisSayisi: aySiparisler.length,
+                    toplamModel: aySiparisler.reduce((sum, s) => sum + (parseInt(s.modelSayisi) || 0), 0),
+                    toplamKalip: aySiparisler.reduce((sum, s) => sum + (parseInt(s.kalipSayisi) || 0), 0),
+                    toplamSatis: aySiparisler.reduce((sum, s) => sum + (parseFloat(s.toplamTutar) || 0), 0),
+                };
+            });
+
+            content.innerHTML = `
+                <h2 class="section-title">Aylık Özet - ${new Date().getFullYear()}</h2>
+                ${ozet.map(o => `
+                    <div class="list-item">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <h3>${o.ay}</h3>
+                            <span class="badge" style="background: #e3f2fd; color: #1976d2;">${o.siparisSayisi} Sipariş</span>
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-box" style="background: #f5f5f5;">
+                                <div class="info-box-label">Model / Kalıp</div>
+                                <div class="info-box-value">${o.toplamModel} / ${o.toplamKalip}</div>
+                            </div>
+                            <div class="info-box" style="background: #e8f5e9;">
+                                <div class="info-box-label">Satış</div>
+                                <div class="info-box-value mono" style="color: #388e3c;">${Math.round(o.toplamSatis)}₺</div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+        } else if (activeTab === 'ayarlar') {
+            content.innerHTML = `
+                <h2 class="section-title">⚙️ Ayarlar ve Yönetim</h2>
+
+                <div class="list-item">
+                    <h3 style="margin-bottom: 15px;">📊 Veri İstatistikleri</h3>
+                    <div class="info-grid">
+                        <div class="info-box" style="background: #e3f2fd;">
+                            <div class="info-box-label">Toplam Müşteri</div>
+                            <div class="info-box-value" style="color: #1976d2; font-size: 2em;">${musteriler.length}</div>
+                        </div>
+                        <div class="info-box" style="background: #f3e5f5;">
+                            <div class="info-box-label">Toplam Sipariş</div>
+                            <div class="info-box-value" style="color: #7b1fa2; font-size: 2em;">${siparisler.length}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="list-item" style="margin-top: 20px;">
+                    <h3 style="margin-bottom: 15px;">👥 Müşteri Yönetimi</h3>
+                    ${musteriler.length > 0 ? `
+                        <div style="max-height: 400px; overflow-y: auto;">
+                            ${musteriler.map(m => `
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #f8f9fa; border-radius: 8px; margin-bottom: 8px;">
+                                    <div>
+                                        <strong>${m.firmaAdi}</strong><br>
+                                        <small style="color: #636e72;">${m.telefon}</small>
+                                    </div>
+                                    <div>
+                                        <button class="action-btn btn-edit" onclick="editMusteri(${m.id})">✏️</button>
+                                        <button class="action-btn btn-delete" onclick="deleteMusteri(${m.id})">🗑️</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : '<p style="text-align: center; color: #b2bec3; padding: 30px;">Henüz müşteri eklenmedi</p>'}
+                </div>
+
+                <div class="list-item" style="margin-top: 20px;">
+                    <h3 style="margin-bottom: 15px;">📦 Sipariş Yönetimi</h3>
+                    ${siparisler.length > 0 ? `
+                        <div style="max-height: 400px; overflow-y: auto;">
+                            ${siparisler.map(s => `
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #f8f9fa; border-radius: 8px; margin-bottom: 8px;">
+                                    <div>
+                                        <strong>${s.musteriAdi}</strong><br>
+                                        <small style="color: #636e72;">${s.siparisTarihi} • ${s.toplamTutar}₺</small>
+                                    </div>
+                                    <div>
+                                        <button class="action-btn btn-edit" onclick="editSiparis(${s.id})">✏️</button>
+                                        <button class="action-btn btn-delete" onclick="deleteSiparis(${s.id})">🗑️</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : '<p style="text-align: center; color: #b2bec3; padding: 30px;">Henüz sipariş eklenmedi</p>'}
+                </div>
+
+                <div class="danger-zone">
+                    <h3>⚠️ Tehlikeli Bölge</h3>
+                    <p style="font-size: 0.9em; color: #636e72; margin-bottom: 15px;">
+                        Tüm müşteri ve sipariş verilerini kalıcı olarak siler. Bu işlem geri alınamaz!
+                    </p>
+                    <button class="btn" style="background: #d63031; color: white;" onclick="deleteAllData()">
+                        🗑️ TÜM VERİLERİ SİL
+                    </button>
+                </div>
+            `;
+        }
+    }
+
+    function handleMusteriSubmit(e) {
+        e.preventDefault();
+        const musteri = {
+            id: editMode.active ? editMode.id : Date.now(),
+            firmaAdi: document.getElementById('firmaAdi').value,
+            yetkiliKisi: document.getElementById('yetkiliKisi').value,
+            telefon: document.getElementById('telefon').value,
+            eposta: document.getElementById('eposta').value,
+            vergiDairesi: document.getElementById('vergiDairesi').value,
+            vergiNo: document.getElementById('vergiNo').value,
+            adres: document.getElementById('adres').value,
+        };
+
+        if (editMode.active) {
+            musteriler = musteriler.map(m => m.id === editMode.id ? musteri : m);
+            alert('Müşteri güncellendi!');
+            editMode = { active: false, type: null, id: null };
+        } else {
+            musteriler.push(musteri);
+            alert('Müşteri eklendi!');
+        }
+
+        saveData();
+        renderContent();
+    }
+
+    function handleSiparisSubmit(e) {
+        e.preventDefault();
+        const toplamTutar = parseFloat(document.getElementById('toplamTutar').value) || 0;
+        const odenen = parseFloat(document.getElementById('odenen').value) || 0;
+
+        const siparis = {
+            id: editMode.active ? editMode.id : Date.now(),
+            musteriAdi: document.getElementById('musteriAdi').value,
+            siparisTarihi: document.getElementById('siparisTarihi').value,
+            teslimTarihi: document.getElementById('teslimTarihi').value,
+            modelSayisi: document.getElementById('modelSayisi').value,
+            kalipSayisi: document.getElementById('kalipSayisi').value,
+            toplamTutar: toplamTutar,
+            odenen: odenen,
+            kalan: toplamTutar - odenen,
+            durum: document.getElementById('durum').value,
+        };
+
+        if (editMode.active) {
+            siparisler = siparisler.map(s => s.id === editMode.id ? siparis : s);
+            alert('Sipariş güncellendi!');
+            editMode = { active: false, type: null, id: null };
+        } else {
+            siparisler.push(siparis);
+            alert('Sipariş eklendi!');
+        }
+
+        saveData();
+        renderContent();
+    }
+
+    function editMusteri(id) {
+        editMode = { active: true, type: 'musteri', id: id };
+        activeTab = 'musteriler';
+        renderContent();
+        window.scrollTo(0, 0);
+    }
+
+    function editSiparis(id) {
+        editMode = { active: true, type: 'siparis', id: id };
+        activeTab = 'siparisler';
+        renderContent();
+        window.scrollTo(0, 0);
+    }
+
+    function cancelEdit() {
+        editMode = { active: false, type: null, id: null };
+        renderContent();
+    }
+
+    function deleteMusteri(id) {
+        if (confirm('Bu müşteriyi silmek istediğinizden emin misiniz?')) {
+            musteriler = musteriler.filter(m => m.id !== id);
+            saveData();
+            renderContent();
+        }
+    }
+
+    function deleteSiparis(id) {
+        if (confirm('Bu siparişi silmek istediğinizden emin misiniz?')) {
+            siparisler = siparisler.filter(s => s.id !== id);
+            saveData();
+            renderContent();
+        }
+    }
+
+    function deleteAllData() {
+        if (confirm('TÜM VERİLERİ SİLMEK İSTEDİĞİNİZDEN EMİN MİSİNİZ? Bu işlem geri alınamaz!')) {
+            musteriler = [];
+            siparisler = [];
+            saveData();
+            activeTab = 'musteriler';
+            renderContent();
+            alert('Tüm veriler silindi!');
+        }
+    }
+
+    // Sayfa yüklendiğinde
+    loadData();
+    renderContent();
+
+    // Service Worker kaydı
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/service-worker.js')
+          .then(() => console.log('Service Worker registered'))
+          .catch(err => console.warn('SW register failed:', err));
+      });
+    }
+  </script>
+</body>
+</html>
